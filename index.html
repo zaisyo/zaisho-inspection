@@ -1,5 +1,52 @@
-<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>材庄 入荷検品 v0.7 診断版</title><style>:root{font-family:system-ui,-apple-system,sans-serif;color:#172334;background:#f2f5f8}*{box-sizing:border-box}body{margin:0}header{background:#123451;color:white;padding:18px 16px}header small{opacity:.8}main{max-width:700px;margin:auto;padding:14px 12px 90px}.card{background:white;border-radius:14px;padding:16px;margin-bottom:12px;box-shadow:0 2px 8px #142b3a12}h1{font-size:20px;margin:0 0 4px}h2{font-size:17px;margin:0 0 12px}label{display:block;font-size:13px;color:#455366;margin:8px 0 4px}input,textarea,button{font:inherit}input,textarea{width:100%;padding:11px;border:1px solid #b9c6d0;border-radius:9px;background:white}textarea{min-height:76px}button{border:0;background:#145d9d;color:white;border-radius:10px;padding:12px 15px;font-weight:700;cursor:pointer}button.secondary{background:#e7edf3;color:#24394e}button.danger{background:#a52f38}button:disabled{opacity:.5}.row{display:flex;gap:8px;align-items:center}.row>*{flex:1}.mini{font-size:12px;color:#647284}.item{border:1px solid #dce4eb;border-radius:10px;padding:10px;margin:8px 0}.item strong{display:block}.pill{font-size:12px;padding:4px 8px;border-radius:10px;background:#e8edf2;white-space:nowrap;flex:0}.ok{background:#e0f4e8;color:#16673a}.bad{background:#ffe6e6;color:#9a1f28}.notice{padding:12px;border-radius:9px;background:#eef4fb;margin-top:10px;white-space:pre-wrap}.notice.ok{background:#e0f4e8}.notice.bad{background:#ffe6e6}video{width:100%;background:#152637;border-radius:12px;max-height:260px;object-fit:cover}.progress{height:12px;background:#e5ebf0;border-radius:9px;overflow:hidden}.bar{height:100%;background:#1b995b;width:0}.right{margin-left:auto}.smallbtn{padding:7px 10px;font-size:12px}.subtle{border-top:1px solid #e2e9ee;margin:12px 0}.muted{color:#627385}#videoWrap{display:none}#videoWrap.on{display:block}footer{font-size:12px;color:#627385;padding:10px 3px}</style></head><body><header><h1>材庄 | 入荷検品</h1><small>試作版 v0.7 診断版 · QR自動照合</small></header><main><section class="card"><h2>共有検品（Firebase・試験版）</h2><p class="mini">Firebase設定後に共有ルームを作成・参加できます。設定しない場合は従来どおり端末内で利用します。共有中はオフライン確定できません。</p><label>Firebase Webアプリ設定（JSON）</label><textarea id="fbConfig" rows="3" placeholder='{"apiKey":"...","authDomain":"...","projectId":"...","appId":"..."}'></textarea><div class="row"><button id="fbSetup" type="button">Firebase接続</button><button id="fbCreate" class="secondary" type="button" disabled>共有ルーム作成</button></div><label>共有ルームID（別端末では作成端末のIDを入力）</label><input id="fbRoom" autocomplete="off" spellcheck="false" placeholder="共有ルームID"><div class="row"><button id="fbJoin" type="button" disabled>ルーム参加</button><button id="fbLeave" type="button" class="secondary" disabled>共有を終了</button></div><div id="fbStatus" class="notice" role="status">ローカルモード（端末内保存）</div></section><section class="card"><h2>① 納品書の登録</h2><label>納品書番号・案件名（任意）</label><input id="slip" placeholder="例：ASC365 入荷"><div class="row"><div><label>品番</label><input id="part" placeholder="PTEC39"></div><div><label>予定数量</label><input id="qty" type="number" min="1" step="1" value="1"></div></div><div class="row"><div><label>管理No.（任意）</label><input id="management" placeholder="515JSW"></div><div><label>件管No.（任意）</label><input id="caseNo" placeholder="ASC365"></div></div><label>商品名（任意）</label><input id="productName" placeholder="商品名"><div class="row" style="margin-top:12px"><button id="add">明細を追加</button><button class="secondary" id="sample">サンプル登録</button></div><p class="mini">手入力での明細登録も引き続き利用できます。</p></section><section class="card" id="ocrSection" style="display:none" aria-hidden="true"><h2>② 商品ラベルを撮影・品番OCR</h2><p class="mini">QRコードがあれば自動で読み取ります。ない場合は写真の品番をタップし、緑枠が品番の行だけを囲むように調整してください。ラベルが横向き・逆さまでも向きを自動で試します。縦長の枠は横向きの文字として読みます。OCRは端末内で処理します（初回のみ認識用データをダウンロード）。</p><label>商品ラベルの写真</label><input id="ocrImage" type="file" accept="image/*" capture="environment"><div id="ocrImageHolder" style="position:relative;display:none;width:fit-content;max-width:100%;margin-top:8px"><img id="ocrPreview" alt="商品ラベルの写真" style="display:block;max-width:100%;max-height:360px;object-fit:contain;border-radius:8px"><div id="ocrGuide" style="pointer-events:none;position:absolute;border:2px solid #19bd7c;background:#19bd7c22"></div></div><div id="ocrCropControls" style="display:none"><div class="row"><div><label>枠の幅</label><input id="ocrBoxW" type="range" step="0.5" min="3" max="100" value="60" style="padding:0"></div><div><label>枠の高さ</label><input id="ocrBoxH" type="range" step="0.5" min="3" max="100" value="10" style="padding:0"></div></div></div><button id="ocrRun" style="width:100%;margin-top:10px">写真から品番を読み取る</button><div id="ocrTiming" class="item mini" aria-live="polite">処理時間：未測定</div><div id="ocrStatus" class="notice" role="status">写真を選択してください。</div><div id="ocrCandidates"></div><div id="labelFields" class="item"><strong>読み取り結果（要確認）</strong><label>品番</label><input id="labelPart" placeholder="PTEC39"><button id="labelInspect" style="width:100%;margin-top:10px">この品番を検品する</button><div class="subtle"></div><p class="mini">検品予定にない品番を明細として登録する場合は、以下も入力してください。</p><div class="row"><div><label>管理No.</label><input id="labelManagement" placeholder="515JSW"></div><div><label>件管No.</label><input id="labelCase" placeholder="ASC365"></div></div><label>入数</label><input id="labelQty" type="number" min="1" step="1" placeholder="要確認"><label>商品名（任意）</label><input id="labelName" placeholder="商品名"><button id="labelRegister" class="secondary" style="width:100%;margin-top:10px">確認した内容を明細に登録</button></div></section><section class="card"><div class="row"><h2 style="margin:0">② 検品予定</h2><span class="right" id="status">0 / 0 個</span></div><div class="progress" style="margin:12px 0"><div class="bar" id="bar"></div></div><div id="items"><p class="muted">明細を登録してください。</p></div></section><section class="card"><h2>③ 統合スキャナー（QR・バーコード・印刷品番）</h2><div id="videoWrap"><div style="position:relative;overflow:hidden;border-radius:12px"><video id="video" autoplay muted playsinline style="display:block;max-height:none"></video><div style="pointer-events:none;position:absolute;inset:31% 10%;border:3px solid #38e49b;border-radius:9px;box-shadow:0 0 0 999px #0005"></div></div><div id="qr-reader" style="display:none;width:100%;min-height:180px"></div><p class="mini">緑枠にコードや品番を合わせます。QR・バーコードを優先して連続読取し、検出されない場合は品番OCRを試します。</p><div class="row"><button id="liveOcr" type="button" class="secondary" disabled>品番OCRを今すぐ実行</button></div><div class="row"><label class="mini">OCR枠の幅 <input id="liveW" type="range" min="30" max="95" value="80"></label><label class="mini">OCR枠の高さ <input id="liveH" type="range" min="12" max="65" value="38"></label></div><div id="liveOcrChoices" class="item" style="display:none"></div><div id="liveOcrStatus" class="mini" role="status">カメラ起動後に使用できます。</div><div id="scanDiagnostic" class="mini" role="status">検出診断：待機中</div><div id="pendingPanel" class="item" style="display:none;border:2px solid #219c76;padding:12px;margin-top:10px"><strong>読み取り成功・未確定</strong><div id="pendingPart" style="font-size:20px;font-weight:bold;margin:8px 0"></div><div id="pendingQty" class="mini"></div><button id="confirmOne" type="button" style="width:100%;margin-top:8px">この商品を1個検品する</button><button id="cancelPending" class="secondary" type="button" style="width:100%;margin-top:8px">読み取りを取り消す</button></div></div><div class="row"><button id="start">カメラを起動</button><button class="secondary" id="stop">停止</button></div><div class="item"><strong>Bluetoothバーコードリーダー（HID）</strong><p class="mini">キーボードモードで接続し、この欄を選択して読み取ります。Enterで確定します。</p><input id="hidInput" autocomplete="off" spellcheck="false" placeholder="ここをタップして読み取り"><button id="hidFocus" class="secondary" type="button" style="margin-top:8px">リーダー入力欄を選択</button></div><label>読み取り文字列（手動テスト・非対応端末用）</label><textarea id="raw" spellcheck="false" placeholder="QR・バーコードの文字列を貼り付け"></textarea><button id="test" style="width:100%;margin-top:8px">文字列を照合</button><div class="item"><strong>未登録コードの対応付け（初回のみ）</strong><p class="mini">JANや製造番号は品番とは限りません。箱に印字された品番を確認して紐付けます。対応付けはこの端末内に保存します。</p><label>最後に読み取ったコード</label><input id="mapCode" readonly placeholder="未読取"><label>対応する品番（検品予定に登録済みの品番）</label><input id="mapPart" placeholder="例：NP-45CD1S"><button id="mapSave" class="secondary" style="margin-top:8px">確認して対応付けを保存</button><button id="mapDelete" class="secondary" style="margin-top:8px">この対応付けを削除</button><p id="mapStatus" class="mini"></p></div><div id="result" class="notice" role="status">納品明細を登録してからスキャンしてください。</div></section><section class="card"><h2>⑤ 検品履歴</h2><div id="history" class="mini">履歴なし</div><div class="row" style="margin-top:12px"><button class="secondary" id="undo">直前の検品を取消</button><button class="secondary" id="csv">CSV出力</button></div><div class="subtle"></div><button class="danger" id="clear">全データを初期化</button></section><footer>注意：端末内にデータを保存します。共有・クラウド同期はありません。QRの構造は今回のサンプルからの暫定解析です。JANや製造番号は自動で品番に変換せず、手動対応付けが必要です。カメラ起動にはHTTPSまたはlocalhostが必要で、非対応ブラウザではオンラインのQR読取ライブラリを読み込みます。個体固有IDが確認できないため、同じ商品を二重スキャンしても自動検出できない場合があります。</footer></main><script>
-'use strict';const $=id=>document.getElementById(id),KEY='zaisho-inspection-v01',MAP_KEY='zaisho-barcode-map-v07';let state={items:[],history:[]},stream=null,detector=null,raf=null,busy=false,htmlScanner=null,scanMode="";const CAMERA_REARM_MS=1200,cameraLocks=new Map();try{let s=JSON.parse(localStorage.getItem(KEY));if(s&&Array.isArray(s.items)&&Array.isArray(s.history))state=s}catch(e){}const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}};const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));const now=()=>new Date().toLocaleString('ja-JP');document.title='材庄 入荷検品 v2.0';document.querySelector('header small').textContent='試作版 v2.0 · 品番位置指定OCR';function render(){if(typeof showPending==='function')showPending();let total=state.items.reduce((a,x)=>a+x.qty,0),done=state.items.reduce((a,x)=>a+x.done,0);$('status').textContent=`${done} / ${total} 個`;$('bar').style.width=(total?100*done/total:0)+'%';$('items').innerHTML=state.items.length?state.items.map((x,i)=>`<div class="item"><div class="row"><strong>${esc(x.part)}</strong><span class="pill ${x.done===x.qty?'ok':''}">${x.done}/${x.qty} 個</span></div><div class="mini">${esc(x.name||'名称未登録')}　管理:${esc(x.management||'指定なし')}　件管:${esc(x.caseNo||'指定なし')}</div><button class="secondary smallbtn" data-delete="${i}" style="margin-top:8px">削除</button></div>`).join(''):'<p class="muted">明細を登録してください。</p>';$('history').innerHTML=state.history.length?state.history.slice().reverse().slice(0,30).map(h=>`<div class="item mini">${esc(h.time)} · ${esc(h.part)} · +1</div>`).join(''):'履歴なし';save()}function notice(s,kind=''){$('result').className='notice '+kind;$('result').textContent=s}function addItem(v){if(cloudRoom){notice('共有中の予定明細追加は未対応です。共有ルーム作成前に予定を登録してください。','bad');return}let part=String(v.part||'').trim().toUpperCase(),qty=Number(v.qty);if(!part||!Number.isSafeInteger(qty)||qty<1){notice('品番と正しい予定数量を入力してください','bad');return}state.items.push({id:Date.now()+Math.random(),part,qty,done:0,management:String(v.management||'').trim().toUpperCase(),caseNo:String(v.caseNo||'').trim().toUpperCase(),name:String(v.name||'').trim()});render();notice('明細を追加しました','ok')}$('add').onclick=()=>addItem({part:$('part').value,qty:$('qty').value,management:$('management').value,caseNo:$('caseNo').value,name:$('productName').value});$('sample').onclick=()=>{addItem({part:'PTEC39',qty:1,management:'515JSW',caseNo:'ASC365',name:'サンプル商品'});$('raw').value='AA015;000001;E794;1;78547900;78547900;1PPTEC39;1K515JSW;14KASC365;Q1;17K;L1:PNA131078547900;'};$('items').onclick=e=>{let btn=e.target.closest('[data-delete]');if(!btn)return;if(cloudRoom){notice('共有中は明細を削除できません。','bad');return}let i=Number(btn.dataset.delete),x=state.items[i];if(!confirm(`${x.part} を削除しますか？`))return;state.history=state.history.filter(h=>h.id!==x.id);state.items.splice(i,1);if(pendingScan?.id===x.id){pendingScan=null;showPending()}render()};let barcodeMap={};try{const m=JSON.parse(localStorage.getItem(MAP_KEY));if(m&&typeof m==='object'&&!Array.isArray(m))barcodeMap=m}catch(e){};
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>材庄 入荷検品 v0.7 診断版</title><style>:root{font-family:system-ui,-apple-system,sans-serif;color:#172334;background:#f2f5f8}*{box-sizing:border-box}body{margin:0}header{background:#123451;color:white;padding:18px 16px}header small{opacity:.8}main{max-width:700px;margin:auto;padding:14px 12px 90px}.card{background:white;border-radius:14px;padding:16px;margin-bottom:12px;box-shadow:0 2px 8px #142b3a12}h1{font-size:20px;margin:0 0 4px}h2{font-size:17px;margin:0 0 12px}label{display:block;font-size:13px;color:#455366;margin:8px 0 4px}input,textarea,button{font:inherit}input,textarea{width:100%;padding:11px;border:1px solid #b9c6d0;border-radius:9px;background:white}textarea{min-height:76px}button{border:0;background:#145d9d;color:white;border-radius:10px;padding:12px 15px;font-weight:700;cursor:pointer}button.secondary{background:#e7edf3;color:#24394e}button.danger{background:#a52f38}button:disabled{opacity:.5}.row{display:flex;gap:8px;align-items:center}.row>*{flex:1}.mini{font-size:12px;color:#647284}.item{border:1px solid #dce4eb;border-radius:10px;padding:10px;margin:8px 0}.item strong{display:block}.pill{font-size:12px;padding:4px 8px;border-radius:10px;background:#e8edf2;white-space:nowrap;flex:0}.ok{background:#e0f4e8;color:#16673a}.bad{background:#ffe6e6;color:#9a1f28}.notice{padding:12px;border-radius:9px;background:#eef4fb;margin-top:10px;white-space:pre-wrap}.notice.ok{background:#e0f4e8}.notice.bad{background:#ffe6e6}video{width:100%;background:#152637;border-radius:12px;max-height:260px;object-fit:cover}.progress{height:12px;background:#e5ebf0;border-radius:9px;overflow:hidden}.bar{height:100%;background:#1b995b;width:0}.right{margin-left:auto}.smallbtn{padding:7px 10px;font-size:12px}.subtle{border-top:1px solid #e2e9ee;margin:12px 0}.muted{color:#627385}#videoWrap{display:none}#videoWrap.on{display:block}footer{font-size:12px;color:#627385;padding:10px 3px}
+#deliveryPdfImport{border-top:1px solid #dce4eb;margin-top:14px;padding-top:12px}
+#deliveryPdfImport summary{font-weight:700;color:#244766;cursor:pointer}
+#deliveryPdfFile,#readDeliveryPdf{margin-bottom:8px}
+#deliveryPdfRows .item{margin-bottom:12px}
+.delivery-pdf-row-fields{display:grid;grid-template-columns:minmax(0,1fr) minmax(84px,25%);gap:8px}
+#deliveryPdfStatus.bad{padding:8px;border-radius:8px}
+</style></head><body><header><h1>材庄 | 入荷検品</h1><small>試作版 v0.7 診断版 · QR自動照合</small></header><main><section class="card"><h2>共有検品（Firebase・試験版）</h2><p class="mini">Firebase設定後に共有ルームを作成・参加できます。設定しない場合は従来どおり端末内で利用します。共有中はオフライン確定できません。</p><label>Firebase Webアプリ設定（JSON）</label><textarea id="fbConfig" rows="3" placeholder='{"apiKey":"...","authDomain":"...","projectId":"...","appId":"..."}'></textarea><div class="row"><button id="fbSetup" type="button">Firebase接続</button><button id="fbCreate" class="secondary" type="button" disabled>共有ルーム作成</button></div><label>共有ルームID（別端末では作成端末のIDを入力）</label><input id="fbRoom" autocomplete="off" spellcheck="false" placeholder="共有ルームID"><div class="row"><button id="fbJoin" type="button" disabled>ルーム参加</button><button id="fbLeave" type="button" class="secondary" disabled>共有を終了</button></div><div id="fbStatus" class="notice" role="status">ローカルモード（端末内保存）</div></section><section class="card"><h2>① 納品書の登録</h2><label>納品書番号・案件名（任意）</label><input id="slip" placeholder="例：ASC365 入荷"><div class="row"><div><label>品番</label><input id="part" placeholder="PTEC39"></div><div><label>予定数量</label><input id="qty" type="number" min="1" step="1" value="1"></div></div><div class="row"><div><label>管理No.（任意）</label><input id="management" placeholder="515JSW"></div><div><label>件管No.（任意）</label><input id="caseNo" placeholder="ASC365"></div></div><label>商品名（任意）</label><input id="productName" placeholder="商品名"><div class="row" style="margin-top:12px"><button id="add">明細を追加</button><button class="secondary" id="sample">サンプル登録</button></div><details id="deliveryPdfImport">
+  <summary>納品書PDFから明細を追加</summary>
+  <p class="mini">品番と商品名を抽出します。実際の予定数量を入力し、原本と照らし合わせてから登録してください。</p>
+  <label for="deliveryPdfFile">納品書PDF</label>
+  <input id="deliveryPdfFile" type="file" accept="application/pdf,.pdf">
+  <button id="readDeliveryPdf" type="button" class="secondary">PDFを読み取る</button>
+  <p id="deliveryPdfStatus" class="mini" role="status" aria-live="polite"></p>
+  <form id="deliveryPdfReview" hidden>
+    <div id="deliveryPdfRows"></div>
+    <div class="row">
+      <button id="addDeliveryPdfRow" class="secondary" type="button">候補行を追加</button>
+      <button id="registerDeliveryPdf" type="submit">検品予定に追加</button>
+    </div>
+  </form>
+</details></section><section class="card" id="ocrSection" style="display:none" aria-hidden="true"><h2>② 商品ラベルを撮影・品番OCR</h2><p class="mini">QRコードがあれば自動で読み取ります。ない場合は写真の品番をタップし、緑枠が品番の行だけを囲むように調整してください。ラベルが横向き・逆さまでも向きを自動で試します。縦長の枠は横向きの文字として読みます。OCRは端末内で処理します（初回のみ認識用データをダウンロード）。</p><label>商品ラベルの写真</label><input id="ocrImage" type="file" accept="image/*" capture="environment"><div id="ocrImageHolder" style="position:relative;display:none;width:fit-content;max-width:100%;margin-top:8px"><img id="ocrPreview" alt="商品ラベルの写真" style="display:block;max-width:100%;max-height:360px;object-fit:contain;border-radius:8px"><div id="ocrGuide" style="pointer-events:none;position:absolute;border:2px solid #19bd7c;background:#19bd7c22"></div></div><div id="ocrCropControls" style="display:none"><div class="row"><div><label>枠の幅</label><input id="ocrBoxW" type="range" step="0.5" min="3" max="100" value="60" style="padding:0"></div><div><label>枠の高さ</label><input id="ocrBoxH" type="range" step="0.5" min="3" max="100" value="10" style="padding:0"></div></div></div><button id="ocrRun" style="width:100%;margin-top:10px">写真から品番を読み取る</button><div id="ocrTiming" class="item mini" aria-live="polite">処理時間：未測定</div><div id="ocrStatus" class="notice" role="status">写真を選択してください。</div><div id="ocrCandidates"></div><div id="labelFields" class="item"><strong>読み取り結果（要確認）</strong><label>品番</label><input id="labelPart" placeholder="PTEC39"><button id="labelInspect" style="width:100%;margin-top:10px">この品番を検品する</button><div class="subtle"></div><p class="mini">検品予定にない品番を明細として登録する場合は、以下も入力してください。</p><div class="row"><div><label>管理No.</label><input id="labelManagement" placeholder="515JSW"></div><div><label>件管No.</label><input id="labelCase" placeholder="ASC365"></div></div><label>入数</label><input id="labelQty" type="number" min="1" step="1" placeholder="要確認"><label>商品名（任意）</label><input id="labelName" placeholder="商品名"><button id="labelRegister" class="secondary" style="width:100%;margin-top:10px">確認した内容を明細に登録</button></div></section><section class="card"><div class="row"><h2 style="margin:0">② 検品予定</h2><span class="right" id="status">0 / 0 個</span></div><div class="progress" style="margin:12px 0"><div class="bar" id="bar"></div></div><div id="items"><p class="muted">明細を登録してください。</p></div></section><section class="card"><h2>③ 統合スキャナー（QR・バーコード・印刷品番）</h2><div id="videoWrap"><div style="position:relative;overflow:hidden;border-radius:12px"><video id="video" autoplay muted playsinline style="display:block;max-height:none"></video><div style="pointer-events:none;position:absolute;inset:31% 10%;border:3px solid #38e49b;border-radius:9px;box-shadow:0 0 0 999px #0005"></div></div><div id="qr-reader" style="display:none;width:100%;min-height:180px"></div><p class="mini">緑枠にコードや品番を合わせます。QR・バーコードを優先して連続読取し、検出されない場合は品番OCRを試します。</p><div class="row"><button id="liveOcr" type="button" class="secondary" disabled>品番OCRを今すぐ実行</button></div><div class="row"><label class="mini">OCR枠の幅 <input id="liveW" type="range" min="30" max="95" value="80"></label><label class="mini">OCR枠の高さ <input id="liveH" type="range" min="12" max="65" value="38"></label></div><div id="liveOcrChoices" class="item" style="display:none"></div><div id="liveOcrStatus" class="mini" role="status">カメラ起動後に使用できます。</div><div id="scanDiagnostic" class="mini" role="status">検出診断：待機中</div><div id="pendingPanel" class="item" style="display:none;border:2px solid #219c76;padding:12px;margin-top:10px"><strong>読み取り成功・未確定</strong><div id="pendingPart" style="font-size:20px;font-weight:bold;margin:8px 0"></div><div id="pendingQty" class="mini"></div><button id="confirmOne" type="button" style="width:100%;margin-top:8px">この商品を1個検品する</button><button id="cancelPending" class="secondary" type="button" style="width:100%;margin-top:8px">読み取りを取り消す</button></div></div><div class="row"><button id="start">カメラを起動</button><button class="secondary" id="stop">停止</button></div><div class="item"><strong>Bluetoothバーコードリーダー（HID）</strong><p class="mini">キーボードモードで接続し、この欄を選択して読み取ります。Enterで確定します。</p><input id="hidInput" autocomplete="off" spellcheck="false" placeholder="ここをタップして読み取り"><button id="hidFocus" class="secondary" type="button" style="margin-top:8px">リーダー入力欄を選択</button></div><label>読み取り文字列（手動テスト・非対応端末用）</label><textarea id="raw" spellcheck="false" placeholder="QR・バーコードの文字列を貼り付け"></textarea><button id="test" style="width:100%;margin-top:8px">文字列を照合</button><div class="item"><strong>未登録コードの対応付け（初回のみ）</strong><p class="mini">JANや製造番号は品番とは限りません。箱に印字された品番を確認して紐付けます。対応付けはこの端末内に保存します。</p><label>最後に読み取ったコード</label><input id="mapCode" readonly placeholder="未読取"><label>対応する品番（検品予定に登録済みの品番）</label><input id="mapPart" placeholder="例：NP-45CD1S"><button id="mapSave" class="secondary" style="margin-top:8px">確認して対応付けを保存</button><button id="mapDelete" class="secondary" style="margin-top:8px">この対応付けを削除</button><p id="mapStatus" class="mini"></p></div><div id="result" class="notice" role="status">納品明細を登録してからスキャンしてください。</div></section><section class="card"><h2>⑤ 検品履歴</h2><div id="history" class="mini">履歴なし</div><div class="row" style="margin-top:12px"><button class="secondary" id="undo">直前の検品を取消</button><button class="secondary" id="csv">CSV出力</button></div><div class="subtle"></div><button class="danger" id="clear">全データを初期化</button></section><footer>注意：端末内にデータを保存します。共有・クラウド同期はありません。QRの構造は今回のサンプルからの暫定解析です。JANや製造番号は自動で品番に変換せず、手動対応付けが必要です。カメラ起動にはHTTPSまたはlocalhostが必要で、非対応ブラウザではオンラインのQR読取ライブラリを読み込みます。個体固有IDが確認できないため、同じ商品を二重スキャンしても自動検出できない場合があります。</footer></main><script>
+'use strict';const $=id=>document.getElementById(id),KEY='zaisho-inspection-v01',MAP_KEY='zaisho-barcode-map-v07';let state={items:[],history:[]},stream=null,detector=null,raf=null,busy=false,htmlScanner=null,scanMode="";const CAMERA_REARM_MS=1200,cameraLocks=new Map();try{let s=JSON.parse(localStorage.getItem(KEY));if(s&&Array.isArray(s.items)&&Array.isArray(s.history))state=s}catch(e){}const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}};const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));const now=()=>new Date().toLocaleString('ja-JP');document.title='材庄 入荷検品 v2.1';document.querySelector('header small').textContent='試作版 v2.1 · 納品書PDF取込';function render(){if(typeof showPending==='function')showPending();let total=state.items.reduce((a,x)=>a+x.qty,0),done=state.items.reduce((a,x)=>a+x.done,0);$('status').textContent=`${done} / ${total} 個`;$('bar').style.width=(total?100*done/total:0)+'%';$('items').innerHTML=state.items.length?state.items.map((x,i)=>`<div class="item"><div class="row"><strong>${esc(x.part)}</strong><span class="pill ${x.done===x.qty?'ok':''}">${x.done}/${x.qty} 個</span></div><div class="mini">${esc(x.name||'名称未登録')}　管理:${esc(x.management||'指定なし')}　件管:${esc(x.caseNo||'指定なし')}</div><button class="secondary smallbtn" data-delete="${i}" style="margin-top:8px">削除</button></div>`).join(''):'<p class="muted">明細を登録してください。</p>';$('history').innerHTML=state.history.length?state.history.slice().reverse().slice(0,30).map(h=>`<div class="item mini">${esc(h.time)} · ${esc(h.part)} · +1</div>`).join(''):'履歴なし';save()}function notice(s,kind=''){$('result').className='notice '+kind;$('result').textContent=s}function addItems(values) {
+  if (cloudRoom) {
+    notice('共有中の予定明細追加は未対応です。共有ルーム作成前に予定を登録してください。', 'bad');
+    return false;
+  }
+  const items = values.map(value => ({
+    id: crypto.randomUUID(),
+    part: String(value.part || '').trim().toUpperCase(),
+    qty: Number(value.qty),
+    done: 0,
+    management: String(value.management || '').trim().toUpperCase(),
+    caseNo: String(value.caseNo || '').trim().toUpperCase(),
+    name: String(value.name || '').trim()
+  }));
+  if (!items.every(item => item.part && Number.isSafeInteger(item.qty) && item.qty >= 1)) {
+    notice('品番と正しい予定数量を入力してください', 'bad');
+    return false;
+  }
+  state.items.push(...items);
+  render();
+  notice(items.length === 1 ? '明細を追加しました' : items.length + '件の明細を追加しました', 'ok');
+  return true;
+}
+function addItem(value) {
+  addItems([value]);
+}
+$('add').onclick=()=>addItem({part:$('part').value,qty:$('qty').value,management:$('management').value,caseNo:$('caseNo').value,name:$('productName').value});$('sample').onclick=()=>{addItem({part:'PTEC39',qty:1,management:'515JSW',caseNo:'ASC365',name:'サンプル商品'});$('raw').value='AA015;000001;E794;1;78547900;78547900;1PPTEC39;1K515JSW;14KASC365;Q1;17K;L1:PNA131078547900;'};$('items').onclick=e=>{let btn=e.target.closest('[data-delete]');if(!btn)return;if(cloudRoom){notice('共有中は明細を削除できません。','bad');return}let i=Number(btn.dataset.delete),x=state.items[i];if(!confirm(`${x.part} を削除しますか？`))return;state.history=state.history.filter(h=>h.id!==x.id);state.items.splice(i,1);if(pendingScan?.id===x.id){pendingScan=null;showPending()}render()};let barcodeMap={};try{const m=JSON.parse(localStorage.getItem(MAP_KEY));if(m&&typeof m==='object'&&!Array.isArray(m))barcodeMap=m}catch(e){};
 document.querySelector('footer').textContent+=' v1.0では同じ画面に見えたコード群を1回分としてロックします。個体ごとに異なる番号がない商品は、同じバーコードの別個体を自動判別できません。カメラの読み取りだけでは数量は増えず、検品確定ボタンを押したときだけ1個増えます。';
 function normalizeCode(v){return String(v||'').trim().toUpperCase().replace(/\s+/g,'')}
 function formatCode(raw){const v=String(raw||'').trim();if(!v)return null;const key=normalizeCode(v);const match=state.items.find(x=>normalizeCode(x.part)===key);if(match)return {part:match.part,management:'',caseNo:'',raw:v,kind:'direct'};
@@ -73,4 +120,281 @@ function grayCanvas(values,w,h,pad){const c=document.createElement('canvas');c.w
 async function preprocessLabel(file,deg=0){const bitmap=await createImageBitmap(file);try{const r=ocrRect(),sx=Math.round(bitmap.width*r.left),sy=Math.round(bitmap.height*r.top),sw=Math.max(1,Math.round(bitmap.width*r.w)),sh=Math.max(1,Math.round(bitmap.height*r.h));const sideways=deg%180!==0,ow=sideways?sh:sw,oh=sideways?sw:sh,scale=Math.min(4,120/oh,2400/ow);const w=Math.max(1,Math.round(ow*scale)),h=Math.max(1,Math.round(oh*scale)),c=document.createElement('canvas');c.width=w;c.height=h;const ctx=c.getContext('2d',{willReadFrequently:true});ctx.imageSmoothingQuality='high';ctx.translate(w/2,h/2);ctx.rotate(deg*Math.PI/180);ctx.scale(scale,scale);ctx.drawImage(bitmap,sx,sy,sw,sh,-sw/2,-sh/2,sw,sh);ctx.setTransform(1,0,0,1,0,0);const d=ctx.getImageData(0,0,w,h).data,gray=new Uint8ClampedArray(w*h);let min=255,max=0;for(let i=0;i<gray.length;i++){const g=.299*d[i*4]+.587*d[i*4+1]+.114*d[i*4+2];gray[i]=g;if(g<min)min=g;if(g>max)max=g}const range=Math.max(1,max-min);for(let i=0;i<gray.length;i++)gray[i]=(gray[i]-min)*255/range;return {gray:grayCanvas(gray,w,h,24),binary:grayCanvas(adaptiveBinary(gray,w,h),w,h,24)}}finally{bitmap.close()}}
 $('labelInspect').onclick=()=>{const part=$('labelPart').value.trim();if(!part){ocrMessage('品番を入力してください。','bad');return}const ok=scan(part);if(ok){$('videoWrap').classList.add('on');if(!stream&&!htmlScanner)$('video').style.display='none';$('pendingPanel').scrollIntoView({behavior:'smooth',block:'center'});ocrMessage('品番一致：下の「この商品を1個検品する」で確定してください。','ok')}else ocrMessage($('result').textContent,'bad')};
 $('labelRegister').onclick=()=>{const part=$('labelPart').value.trim().toUpperCase(),management=$('labelManagement').value.trim().toUpperCase(),caseNo=$('labelCase').value.trim().toUpperCase(),qty=Number($('labelQty').value),name=$('labelName').value.trim();if(!part||!Number.isSafeInteger(qty)||qty<1){ocrMessage('品番と入数は必須です。写真を確認して入力してください。','bad');return}if(!confirm(`写真と照合済みですか？\n品番:${part}\n管理:${management||'なし'}\n件管:${caseNo||'なし'}\n数量:${qty}`))return;addItem({part,management,caseNo,qty,name});ocrMessage('確認済みの内容を登録しました。','ok')};
-$('stop').onclick=stop;window.addEventListener('pagehide',stop);render();</script></body></html>
+$('stop').onclick=stop;window.addEventListener('pagehide',stop);render();
+
+window.addEventListener('DOMContentLoaded', () => {
+  const pdfFile = $('deliveryPdfFile');
+  const readButton = $('readDeliveryPdf');
+  const registerButton = $('registerDeliveryPdf');
+  const status = $('deliveryPdfStatus');
+  const review = $('deliveryPdfReview');
+  const reviewRows = $('deliveryPdfRows');
+  const pdfPackage = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@6.5.438/';
+  const columns = [
+    ['part', /^(?:品番(?:コード)?|商品(?:品番|コード|番号)|製品(?:品番|コード|番号)|型番|型式|型式番号|品目コード|メーカー品番)$/],
+    ['name', /^(?:商品名(?:称)?|品名(?:規格|仕様)?|商品名(?:称)?(?:規格|仕様)|商品(?:規格|仕様)|製品名|品目名|名称)$/],
+    ['other', /^(?:NO\.?|№|行|行NO\.?|番号|明細番号|数量|個数|入数|納品数(?:量)?|数|単位|単価|金額|摘要|備考|納期|納品日|管理NO\.?|件管NO\.?|規格|仕様|メーカー|税率|定価)$/i]
+  ];
+
+  function setStatus(message, isError = false) {
+    status.textContent = message;
+    status.classList.toggle('bad', isError);
+  }
+
+  function updateButtons() {
+    readButton.disabled = !pdfFile.files.length || pdfFile.disabled;
+    registerButton.disabled = !reviewRows.childElementCount;
+  }
+
+  function appendReviewRow({ part = '', name = '', page } = {}) {
+    const row = document.createElement('div');
+    row.className = 'item';
+    row.innerHTML = '<div class="mini"></div><div class="delivery-pdf-row-fields"><label>品番<input name="part" required autocomplete="off"></label><label>予定数量<input name="qty" type="number" min="1" step="1" value="1" required></label></div><label>商品名<input name="productName" autocomplete="off"></label><button type="button" class="secondary smallbtn">候補から外す</button>';
+    row.querySelector('.mini').textContent = page ? 'PDF ' + page + 'ページ' : '手入力';
+    row.querySelector('[name="part"]').value = part;
+    row.querySelector('[name="productName"]').value = name;
+    row.querySelector('button').onclick = () => {
+      row.remove();
+      updateButtons();
+    };
+    reviewRows.appendChild(row);
+    updateButtons();
+  }
+
+  function arrangeRows(spans) {
+    const rows = [];
+    for (const span of spans.filter(s => s.text.trim()).sort((a, b) => a.y - b.y || a.x - b.x)) {
+      const last = rows.at(-1);
+      if (last && Math.abs(last.y - span.y) <= Math.max(2, Math.min(last.height, span.height) * 0.44)) {
+        last.spans.push(span);
+      } else {
+        rows.push({ y: span.y, height: span.height, spans: [span] });
+      }
+    }
+    for (const row of rows) row.spans.sort((a, b) => a.x - b.x);
+    return rows;
+  }
+
+  function joinedText(spans) {
+    let value = '';
+    let previous;
+    for (const span of spans) {
+      if (previous && span.x - previous.end > Math.min(previous.height, span.height) * 0.23) {
+        const joinsJapaneseWords = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]$/u.test(previous.text)
+          && /^[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/u.test(span.text);
+        if (!joinsJapaneseWords) value += ' ';
+      }
+      value += span.text;
+      previous = span;
+    }
+    return value.trim();
+  }
+
+  function findColumns(row) {
+    const cells = [];
+    for (const span of row.spans) {
+      const last = cells.at(-1);
+      if (last && span.x - last.end <= Math.max(3, row.height * 0.75)) {
+        last.spans.push(span);
+        last.end = Math.max(last.end, span.end);
+      } else {
+        cells.push({ x: span.x, end: span.end, spans: [span] });
+      }
+    }
+    const labeled = cells.map(cell => {
+      const title = joinedText(cell.spans).normalize('NFKC').replace(/[\s・/／()[\]（）]/g, '');
+      const match = columns.find(([, pattern]) => pattern.test(title));
+      return { x: cell.x, kind: match?.[0] || 'other', title };
+    }).filter(cell => cell.title);
+    if (!labeled.some(cell => cell.kind === 'part') || !labeled.some(cell => cell.kind === 'name')) return null;
+    return labeled.map((cell, index) => ({
+      kind: cell.kind,
+      left: index ? cell.x - row.height * 0.6 : -Infinity,
+      right: index + 1 < labeled.length ? labeled[index + 1].x - row.height * 0.6 : Infinity
+    }));
+  }
+
+  function cleanPart(value) {
+    return value.normalize('NFKC').replace(/[‐‑‒–−]/g, '-').replace(/\s+/g, '').toUpperCase();
+  }
+
+  function looksLikePart(part) {
+    return /^(?:トク)?[A-Z0-9][A-Z0-9._/+()\-]{1,49}$/.test(part)
+      && (!/^\d+$/.test(part) || part.length >= 4);
+  }
+
+  function extractRows(rows, page) {
+    const candidates = [];
+    let layout;
+    let previous;
+    for (const row of rows) {
+      const header = findColumns(row);
+      if (header) {
+        layout = header;
+        previous = null;
+        continue;
+      }
+      if (!layout) continue;
+
+      const cells = layout.map(({ left, right }) => joinedText(row.spans.filter(span => span.x >= left && span.x < right)));
+      const part = cleanPart(cells[layout.findIndex(col => col.kind === 'part')]);
+      const name = cells[layout.findIndex(col => col.kind === 'name')];
+      if (/^(?:小計|合計|総合計|消費税|備考)(?:\s|[：:]|$)/.test(joinedText(row.spans))) {
+        layout = null;
+        previous = null;
+        continue;
+      }
+      if (looksLikePart(part) && name) {
+        const candidate = { part, name, page };
+        candidates.push(candidate);
+        previous = { candidate, y: row.y };
+      } else if (previous && !part && name && cells.filter(Boolean).length === 1 && row.y - previous.y <= row.height * 1.65) {
+        previous.candidate.name += ' ' + name;
+        previous.y = row.y;
+      } else {
+        previous = null;
+      }
+    }
+    return candidates;
+  }
+
+  async function readTextRows(page) {
+    const { items } = await page.getTextContent();
+    const viewport = page.getViewport({ scale: 1 });
+    return arrangeRows(items.filter(item => item.str && item.transform).map(item => {
+      const [x, baseline] = viewport.convertToViewportPoint(item.transform[4], item.transform[5]);
+      const height = item.height || 10;
+      return { text: item.str, x, y: baseline - height / 2, end: x + item.width, height };
+    }));
+  }
+
+  async function readImageRows(page, worker) {
+    const base = page.getViewport({ scale: 1 });
+    const viewport = page.getViewport({ scale: Math.min(3, 2100 / Math.max(base.width, base.height)) });
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.ceil(viewport.width);
+    canvas.height = Math.ceil(viewport.height);
+    try {
+      await page.render({ canvas, canvasContext: canvas.getContext('2d'), viewport, background: 'white' }).promise;
+      const { data } = await worker.recognize(canvas);
+      return arrangeRows(data.words.map(({ text, bbox }) => ({
+        text, x: bbox.x0, end: bbox.x1, y: (bbox.y0 + bbox.y1) / 2, height: bbox.y1 - bbox.y0
+      })));
+    } finally {
+      canvas.width = canvas.height = 0;
+    }
+  }
+
+  pdfFile.addEventListener('change', () => {
+    review.hidden = true;
+    reviewRows.replaceChildren();
+    setStatus('');
+    updateButtons();
+  });
+
+  readButton.onclick = async () => {
+    const file = pdfFile.files[0];
+    if (!file || pdfFile.disabled) return;
+    if (cloudRoom) {
+      setStatus('共有を終了してからPDFを取り込んでください。', true);
+      return;
+    }
+
+    pdfFile.disabled = true;
+    review.hidden = true;
+    reviewRows.replaceChildren();
+    updateButtons();
+    setStatus('PDFを開いています…');
+
+    let pdfTask;
+    let workerTask;
+    try {
+      const pdfjs = await import(pdfPackage + 'legacy/build/pdf.mjs');
+      pdfjs.GlobalWorkerOptions.workerSrc = pdfPackage + 'legacy/build/pdf.worker.mjs';
+      pdfTask = pdfjs.getDocument({
+        data: new Uint8Array(await file.arrayBuffer()),
+        cMapUrl: pdfPackage + 'cmaps/',
+        cMapPacked: true,
+        standardFontDataUrl: pdfPackage + 'standard_fonts/',
+        wasmUrl: pdfPackage + 'wasm/',
+        isEvalSupported: false
+      });
+      const pdf = await pdfTask.promise;
+      const missed = [];
+      for (let number = 1; number <= pdf.numPages; number++) {
+        setStatus('PDFを読み取り中… ' + number + ' / ' + pdf.numPages + 'ページ');
+        let page;
+        try {
+          page = await pdf.getPage(number);
+          const rows = await readTextRows(page);
+          let candidates = extractRows(rows, number);
+          const textLength = rows.reduce((count, row) => count + joinedText(row.spans).length, 0);
+          if (!candidates.length && textLength < 60) {
+            setStatus('画像OCRで読み取り中… ' + number + ' / ' + pdf.numPages + 'ページ');
+            workerTask ||= ensureTesseract().then(() => new Promise((resolve, reject) => {
+              const onError = error => reject(new Error(String(error)));
+              Tesseract.createWorker(['jpn', 'eng'], 1, { errorHandler: onError }).then(resolve, onError);
+            }));
+            candidates = extractRows(await readImageRows(page, await workerTask), number);
+          }
+          if (candidates.length) candidates.forEach(appendReviewRow);
+          else missed.push(number);
+        } catch (error) {
+          console.warn('PDFのページを読み取れませんでした', number, error);
+          missed.push(number);
+        } finally {
+          page?.cleanup();
+        }
+      }
+      review.hidden = false;
+      setStatus(
+        reviewRows.childElementCount + '件の候補を抽出しました。'
+        + (missed.length ? ' 候補なし・読取不可のページ: ' + missed.join(', ') + '。原本を確認し、必要な明細を追加してください。' : ''),
+        missed.length > 0
+      );
+    } catch (error) {
+      const message = error.name === 'PasswordException'
+        ? 'パスワードが設定されたPDFです。開けるPDFを選んでください。'
+        : 'PDFを読み取れませんでした。ファイルとインターネット接続を確認してください。';
+      setStatus(message, true);
+    } finally {
+      if (workerTask) await workerTask.then(worker => worker.terminate()).catch(console.warn);
+      if (pdfTask) await pdfTask.destroy().catch(console.warn);
+      pdfFile.disabled = false;
+      updateButtons();
+    }
+  };
+
+  $('addDeliveryPdfRow').onclick = () => {
+    appendReviewRow();
+    reviewRows.lastElementChild.querySelector('input').focus();
+  };
+
+  review.onsubmit = event => {
+    event.preventDefault();
+    if (cloudRoom) {
+      setStatus('共有を終了してから検品予定に追加してください。', true);
+      return;
+    }
+    const values = Array.from(reviewRows.children, row => ({
+      part: cleanPart(row.querySelector('[name="part"]').value),
+      name: row.querySelector('[name="productName"]').value,
+      qty: row.querySelector('[name="qty"]').value
+    }));
+    if (!values.length) return;
+    if (!addItems(values)) {
+      setStatus('品番と1以上の整数の予定数量を各行に入力してください。', true);
+      return;
+    }
+    const count = values.length;
+    pdfFile.value = '';
+    reviewRows.replaceChildren();
+    review.hidden = true;
+    setStatus(count + '件を検品予定に追加しました。');
+    updateButtons();
+  };
+
+  updateButtons();
+});
+
+</script></body></html>
